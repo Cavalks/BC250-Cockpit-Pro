@@ -299,6 +299,10 @@ body {
 
     color: #f1f5f9;
 
+    white-space: nowrap;
+
+    flex-shrink: 0;
+
 }
 
 .capsule-val.gold { color: var(--c2-gold); }
@@ -1873,6 +1877,69 @@ body {
 
 /* Responsive Breakpoint */
 
+@media (min-width: 1081px) and (max-width: 1380px) {
+
+    .hud-grid {
+
+        gap: 14px;
+
+    }
+
+    .studio-card {
+
+        padding: 16px;
+
+    }
+
+    .hero-radial-box.trio-mode {
+
+        padding: 8px 6px 6px 6px;
+
+    }
+
+    .trio-gauges-row {
+
+        gap: 4px;
+
+    }
+
+    .trio-num-main {
+
+        font-size: clamp(15px, 1.45vw, 19px);
+
+    }
+
+    .trio-unit-sup {
+
+        font-size: 9.5px;
+
+    }
+
+    .trio-sub-inside,
+    .trio-sub-inside.clock-sub {
+
+        font-size: clamp(7.5px, 0.68vw, 9px);
+
+        letter-spacing: 0.1px;
+
+        margin-top: 2px;
+
+    }
+
+    .capsule-label {
+
+        font-size: 9px;
+
+    }
+
+    .capsule-val {
+
+        font-size: 13px;
+
+    }
+
+}
+
 @media (max-width: 1080px) {
 
     .hud-grid {
@@ -2187,6 +2254,8 @@ body {
 
     align-items: center;
 
+    gap: 6px;
+
     width: 100%;
 
 }
@@ -2195,9 +2264,13 @@ body {
 
     position: relative;
 
-    width: 104px;
+    flex: 1 1 0;
 
-    height: 104px;
+    max-width: 104px;
+
+    min-width: 0;
+
+    aspect-ratio: 1 / 1;
 
     display: flex;
 
@@ -2211,9 +2284,11 @@ body {
 
     position: relative;
 
-    width: 96px;
+    width: 100%;
 
-    height: 96px;
+    max-width: 96px;
+
+    aspect-ratio: 1 / 1;
 
 }
 
@@ -2221,9 +2296,11 @@ body {
 
     transform: rotate(-90deg);
 
-    width: 96px;
+    width: 100%;
 
-    height: 96px;
+    height: 100%;
+
+    display: block;
 
     overflow: visible;
 
@@ -2375,7 +2452,7 @@ body {
     font-size: 21px;
     font-weight: 800;
     color: #f8fafc;
-    line-height: 1;
+    line-height: 1.1;
 }
 
 .trio-unit-sup {
@@ -2418,6 +2495,10 @@ body {
 
     margin-top: 4px;
 
+    line-height: 1.1;
+
+    white-space: nowrap;
+
 }
 
 .trio-sub-inside.clock-sub {
@@ -2435,6 +2516,10 @@ body {
     justify-content: center;
 
     gap: 2px;
+
+    line-height: 1.1;
+
+    white-space: nowrap;
 
 }
 
