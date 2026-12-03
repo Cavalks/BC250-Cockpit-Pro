@@ -2,7 +2,9 @@ import http.server
 import socketserver
 import json
 import os
+import posixpath
 import sys
+import urllib.parse
 
 import topology
 import overclock
@@ -11,7 +13,24 @@ import telemetry
 PORT = int(os.environ.get("BC250_WEB_PORT", 8090))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 
+_BLOCKED_EXTENSIONS = ('.py', '.pyc', '.pyo', '.pyw')
+
+
+def _is_blocked_static_path(raw_path):
+    path = urllib.parse.urlsplit(raw_path).path
+    decoded = urllib.parse.unquote(path)
+    norm = posixpath.normpath(decoded)
+    segments = [seg for seg in norm.split('/') if seg]
+    if any(seg.startswith('.') or seg.lower() == '__pycache__' for seg in segments):
+        return True
+    if segments and segments[-1].lower().endswith(_BLOCKED_EXTENSIONS):
+        return True
+    return False
+
+
 class BC250Server(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+
     def handle_error(self, request, client_address):
         err = sys.exc_info()[1]
         if isinstance(err, (ConnectionResetError, BrokenPipeError, ConnectionAbortedError)):
@@ -21,6 +40,16 @@ class BC250Server(http.server.ThreadingHTTPServer):
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
+
+    def send_head(self):
+        if _is_blocked_static_path(self.path):
+            self.send_error(404, "File not found")
+            return None
+        return super().send_head()
+
+    def list_directory(self, path):
+        self.send_error(404, "File not found")
+        return None
 
     def log_request(self, code='-', size='-'):
         # Only failed requests are logged: an open dashboard polls
@@ -43,6 +72,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_response(status)
             self.send_header('Content-type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(body)
@@ -51,15 +81,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         # The daemon owns the complete snapshot, including memory telemetry.
-        if self.path == '/api/telemetry':
+        route = urllib.parse.urlsplit(self.path).path
+        if route == '/api/telemetry':
             snapshot = telemetry.read_telemetry()
             self._send_json(snapshot, 503 if 'error' in snapshot else 200, allow_nan=False)
-        elif self.path == '/api/topology':
+        elif route == '/api/topology':
             self._send_json(topology.read_topology())
-        elif self.path == '/api/overclock':
+        elif route == '/api/overclock':
             self._send_json(overclock.read_overclock())
+        elif self.path == '/v2' or self.path == '/v2/' or self.path.startswith('/v2/?'):
+            # Legacy /v2 redirect to root "/"
+            query = self.path[4:] if self.path.startswith('/v2/?') else ''
+            self.send_response(301)
+            self.send_header('Location', '/' + query)
+            self.end_headers()
+        elif self.path.startswith('/v2/'):
+            # Redirect any /v2/<file> to /<file>
+            clean_path = self.path[3:]
+            self.send_response(301)
+            self.send_header('Location', clean_path)
+            self.end_headers()
         else:
-            # Serve Cockpit Pro static files (index.html, style.css, app.js, etc.)
+            # Fall through to serving regular static files (index.html, style.css, etc.)
             super().do_GET()
 
 def main():

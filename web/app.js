@@ -5,6 +5,14 @@ let latest = null; // last known-valid frame — never show a fake 0
 let frameReady = false; // true exactly once per new telemetry frame (~700ms) — gates the chart history push
 let latestReceivedAt = null;
 let telemetryFetchFailed = false;
+let anySmoothing = false;
+let renderTimer = null;
+let renderQueued = false;
+
+const IS_FIREFOX = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent);
+if (IS_FIREFOX && typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.classList.add('is-firefox');
+}
 
 // The daemon publishes a frame roughly every 700 ms, so a window in seconds
 // converts to a point count. The buffer always holds the longest window on
@@ -383,6 +391,14 @@ function setDisplay(id, show) {
     if (el.style.display !== wanted) el.style.display = wanted;
 }
 
+function setAttr(el, name, value) {
+    if (el && el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
+function setDashOffset(el, value) {
+    if (el && el.style.strokeDashoffset !== value) el.style.strokeDashoffset = value;
+}
+
 function setPath(id, d) {
     const el = document.getElementById(id);
     if (el && el.getAttribute('d') !== d) el.setAttribute('d', d);
@@ -404,7 +420,12 @@ function smooth(key, targetValue, factor = SMOOTHING) {
         state[key] = targetValue;
     } else {
         const diff = targetValue - state[key];
-        state[key] = Math.abs(diff) < 0.05 ? targetValue : state[key] + diff * factor;
+        if (Math.abs(diff) < 0.05) {
+            state[key] = targetValue;
+        } else {
+            anySmoothing = true;
+            state[key] = state[key] + diff * factor;
+        }
     }
     return state[key];
 }
@@ -432,7 +453,7 @@ function setDuration(id, seconds) {
 function setGlow(id, watts, max) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.setAttribute('opacity', (0.15 + Math.min(1, watts / max) * 0.75).toFixed(3));
+    setAttr(el, 'opacity', (0.15 + Math.min(1, watts / max) * 0.75).toFixed(3));
 }
 
 // Renders the SVG board's live state: heat glow (driven by SMU PPT), VRM
@@ -442,12 +463,11 @@ function paintBoard(ppt, cpuPout, gpuPout, fanRpm, totalPower) {
     const heat = Math.min(1, Math.max(0, ppt / 200));
     const heatEl = document.getElementById('bc-heat');
     if (heatEl) {
-        heatEl.setAttribute('opacity', (0.18 + heat * 0.78).toFixed(3));
-        heatEl.setAttribute('rx', String(96 + heat * 58));
-        heatEl.setAttribute('ry', String(76 + heat * 44));
+        setAttr(heatEl, 'opacity', (0.18 + heat * 0.78).toFixed(3));
+        setAttr(heatEl, 'rx', (96 + heat * 58).toFixed(1));
+        setAttr(heatEl, 'ry', (76 + heat * 44).toFixed(1));
         const gradId = ppt >= 180 ? 'bc-heat-grad-crit' : ppt >= 150 ? 'bc-heat-grad-warn' : 'bc-heat-grad';
-        const wantFill = `url(#${gradId})`;
-        if (heatEl.getAttribute('fill') !== wantFill) heatEl.setAttribute('fill', wantFill);
+        setAttr(heatEl, 'fill', `url(#${gradId})`);
     }
 
     setDuration('bc-fan1-blades', fanRpm > 40 ? Math.max(0.3, 2200 / fanRpm) : 0);
@@ -466,6 +486,7 @@ function paintBoard(ppt, cpuPout, gpuPout, fanRpm, totalPower) {
 }
 
 function updateUI() {
+    anySmoothing = false;
     // If memory.js failed to load, BC250Memory is undeclared; the typeof guard
     // skips the memory panel rather than throwing here and killing the entire
     // dashboard. (A top-level `const` is not a property of window, so a
@@ -556,8 +577,7 @@ function updateUI() {
     setDisplay('v2-fan2-hero', hasBackFan);
     const heroEl = document.getElementById('v2-board-hero');
     if (heroEl) heroEl.classList.toggle('has-backfan', hasBackFan);
-    const backFanSvg = document.getElementById('bc-backplate-fan');
-    if (backFanSvg) backFanSvg.style.display = hasBackFan ? '' : 'none';
+    setDisplay('bc-backplate-fan', hasBackFan);
     if (hasBackFan) {
         const fan2Rpm = smooth('fan2Rpm', cl.vrm_fan_rpm, SMOOTHING_CRISP);
         const fan2Pwm = typeof cl.vrm_fan_pwm_pct === 'number' ? cl.vrm_fan_pwm_pct : 0;
@@ -611,28 +631,29 @@ function updateUI() {
     setText('v2-cpu-die', cpuDieVal.toFixed(1));
     setStatusClass('v2-cpu-die-unit', cpuDieVal, TEMP_THRESH.die);
     const cpuLoad = typeof sw.cpu_usage_pct === 'number' ? sw.cpu_usage_pct : 64;
-    setText('v2-cpu-load', Math.round(smooth('cpuLoad', cpuLoad, SMOOTHING_CRISP)).toString());
+    const cpuLoadVal = smooth('cpuLoad', cpuLoad, SMOOTHING_CRISP);
+    setText('v2-cpu-load', Math.round(cpuLoadVal).toString());
     const smoothCpuClk = smooth('cpuFreq', cpuFreq);
     setText('v2-cpu-freq', Math.round(smoothCpuClk).toString());
     const cpuGauge = document.getElementById('c2-cpu-gauge');
     if (cpuGauge) {
         const cpuOffset = Math.max(0, 257.6 - (smoothCpuClk / 4000) * 257.6);
-        cpuGauge.style.strokeDashoffset = cpuOffset.toFixed(1);
+        setDashOffset(cpuGauge, cpuOffset.toFixed(1));
         cpuGauge.classList.toggle('is-oc', smoothCpuClk >= 3500);
     }
     const cpuTempGauge = document.getElementById('c2-cpu-temp-gauge');
     if (cpuTempGauge) {
         const smoothTemp = Math.min(100, Math.max(20, smooth('cpuDieTemp', cpuDie, SMOOTHING_CRISP)));
         const tempOffset = Math.max(0, 257.6 - ((smoothTemp - 20) / 80) * 257.6);
-        cpuTempGauge.style.strokeDashoffset = tempOffset.toFixed(1);
+        setDashOffset(cpuTempGauge, tempOffset.toFixed(1));
         cpuTempGauge.classList.toggle('is-hot', smoothTemp >= 75);
         cpuTempGauge.classList.toggle('is-cool', smoothTemp < 50);
     }
     const cpuLoadGauge = document.getElementById('c2-cpu-load-gauge');
     if (cpuLoadGauge) {
-        const smoothLoad = Math.min(100, Math.max(0, smooth('cpuLoad', cpuLoad, SMOOTHING_CRISP)));
+        const smoothLoad = Math.min(100, Math.max(0, cpuLoadVal));
         const cpuLoadOffset = Math.max(0, 257.6 - (smoothLoad / 100) * 257.6);
-        cpuLoadGauge.style.strokeDashoffset = cpuLoadOffset.toFixed(1);
+        setDashOffset(cpuLoadGauge, cpuLoadOffset.toFixed(1));
         cpuLoadGauge.classList.toggle('is-high', smoothLoad >= 90);
         cpuLoadGauge.classList.toggle('is-mid', smoothLoad >= 60 && smoothLoad < 90);
     }
@@ -642,17 +663,22 @@ function updateUI() {
     if (cpuGauge) cpuGauge.classList.toggle('gauge-oc-glow', isCpuOc);
     if (cpuFreqEl) cpuFreqEl.classList.toggle('val-oc-glow', isCpuOc);
     if (cpuTagEl) {
-        if (isCpuOc) {
-            cpuTagEl.innerHTML = '<span class="oc-tag-fire">🔥 Overclock Active</span>';
-        } else {
-            cpuTagEl.textContent = '● Nominal Thermal Band';
+        const ocKey = isCpuOc ? '1' : '0';
+        if (cpuTagEl.dataset.ocState !== ocKey) {
+            cpuTagEl.dataset.ocState = ocKey;
+            if (isCpuOc) {
+                cpuTagEl.innerHTML = '<span class="oc-tag-fire">🔥 Overclock Active</span>';
+            } else {
+                cpuTagEl.textContent = '● Nominal Thermal Band';
+            }
         }
     }
 
     setText('v2-cpu-vin', smooth('cpuVin', cpuVin).toFixed(2));
     setBar('v2-cpu-vin-bar', cpuVin);
-    setText('v2-cpu-vout', smooth('cpuVout', cpuVout).toFixed(3));
-    setText('v2-cpu-basic-vout', smooth('cpuVout', cpuVout).toFixed(3) + ' V');
+    const cpuVoutVal = smooth('cpuVout', cpuVout);
+    setText('v2-cpu-vout', cpuVoutVal.toFixed(3));
+    setText('v2-cpu-basic-vout', cpuVoutVal.toFixed(3) + ' V');
     setBar('v2-cpu-vout-bar', cpuVout);
     setText('v2-cpu-iout', smooth('cpuIout', cpuIout).toFixed(1));
     setBar('v2-cpu-iout-bar', cpuIout);
@@ -674,28 +700,29 @@ function updateUI() {
     setText('v2-gpu-die', gpuDieVal.toFixed(1));
     setStatusClass('v2-gpu-die-unit', gpuDieVal, TEMP_THRESH.die);
     const gpuLoad = typeof sw.gpu_busy_pct === 'number' ? sw.gpu_busy_pct : 98;
-    setText('v2-gpu-load', Math.round(smooth('gpuLoad', gpuLoad, SMOOTHING_CRISP)).toString());
+    const gpuLoadVal = smooth('gpuLoad', gpuLoad, SMOOTHING_CRISP);
+    setText('v2-gpu-load', Math.round(gpuLoadVal).toString());
     const smoothGpuClk = smooth('gpuClock', gpuClock);
     setText('v2-gpu-clock', Math.round(smoothGpuClk).toString());
     const gpuGauge = document.getElementById('c2-gpu-gauge');
     if (gpuGauge) {
         const gpuOffset = Math.max(0, 257.6 - (smoothGpuClk / 2000) * 257.6);
-        gpuGauge.style.strokeDashoffset = gpuOffset.toFixed(1);
+        setDashOffset(gpuGauge, gpuOffset.toFixed(1));
         gpuGauge.classList.toggle('is-oc', smoothGpuClk >= 1500);
     }
     const gpuTempGauge = document.getElementById('c2-gpu-temp-gauge');
     if (gpuTempGauge) {
         const smoothTemp = Math.min(100, Math.max(20, smooth('gpuDieTemp', gpuDie, SMOOTHING_CRISP)));
         const tempOffset = Math.max(0, 257.6 - ((smoothTemp - 20) / 80) * 257.6);
-        gpuTempGauge.style.strokeDashoffset = tempOffset.toFixed(1);
+        setDashOffset(gpuTempGauge, tempOffset.toFixed(1));
         gpuTempGauge.classList.toggle('is-hot', smoothTemp >= 75);
         gpuTempGauge.classList.toggle('is-cool', smoothTemp < 50);
     }
     const gpuLoadGauge = document.getElementById('c2-gpu-load-gauge');
     if (gpuLoadGauge) {
-        const smoothGpuLd = Math.min(100, Math.max(0, smooth('gpuLoad', gpuLoad, SMOOTHING_CRISP)));
+        const smoothGpuLd = Math.min(100, Math.max(0, gpuLoadVal));
         const gpuLoadOffset = Math.max(0, 257.6 - (smoothGpuLd / 100) * 257.6);
-        gpuLoadGauge.style.strokeDashoffset = gpuLoadOffset.toFixed(1);
+        setDashOffset(gpuLoadGauge, gpuLoadOffset.toFixed(1));
         gpuLoadGauge.classList.toggle('is-high', smoothGpuLd >= 90);
         gpuLoadGauge.classList.toggle('is-mid', smoothGpuLd >= 60 && smoothGpuLd < 90);
     }
@@ -705,17 +732,22 @@ function updateUI() {
     if (gpuGauge) gpuGauge.classList.toggle('gauge-oc-glow-gpu', isGpuOc);
     if (gpuClockEl) gpuClockEl.classList.toggle('val-oc-glow-gpu', isGpuOc);
     if (gpuTagEl) {
-        if (isGpuOc) {
-            gpuTagEl.innerHTML = '<span class="oc-tag-fire">🔥 Overclock Active</span>';
-        } else {
-            gpuTagEl.textContent = '● Optimal Junction';
+        const ocKey = isGpuOc ? '1' : '0';
+        if (gpuTagEl.dataset.ocState !== ocKey) {
+            gpuTagEl.dataset.ocState = ocKey;
+            if (isGpuOc) {
+                gpuTagEl.innerHTML = '<span class="oc-tag-fire">🔥 Overclock Active</span>';
+            } else {
+                gpuTagEl.textContent = '● Optimal Junction';
+            }
         }
     }
 
     setText('v2-gpu-vin', smooth('gpuVin', gpuVin).toFixed(2));
     setBar('v2-gpu-vin-bar', gpuVin);
-    setText('v2-gpu-vout', smooth('gpuVout', gpuVout).toFixed(3));
-    setText('v2-gpu-basic-vout', smooth('gpuVout', gpuVout).toFixed(3) + ' V');
+    const gpuVoutVal = smooth('gpuVout', gpuVout);
+    setText('v2-gpu-vout', gpuVoutVal.toFixed(3));
+    setText('v2-gpu-basic-vout', gpuVoutVal.toFixed(3) + ' V');
     setBar('v2-gpu-vout-bar', gpuVout);
     setText('v2-gpu-iout', smooth('gpuIout', gpuIout).toFixed(1));
     setBar('v2-gpu-iout-bar', gpuIout);
@@ -743,16 +775,19 @@ function scheduleNextPoll(delay = 700) {
 
 if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) fetchTelemetry();
+        if (!document.hidden) {
+            fetchTelemetry();
+            kickRenderLoop();
+        }
     });
 }
 
 async function fetchTelemetry() {
+    let timeoutId = null;
     try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+        timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
         const response = await fetch('/api/telemetry', controller ? { signal: controller.signal } : {});
-        if (timeoutId) clearTimeout(timeoutId);
         const data = await response.json();
         if (!response.ok || !data || data.error) throw new Error(data?.error || 'Telemetry request failed');
         latest = data;
@@ -763,6 +798,8 @@ async function fetchTelemetry() {
         telemetryFetchFailed = true;
         console.error('Failed to fetch telemetry:', error);
     } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+        kickRenderLoop();
         scheduleNextPoll(700);
     }
 }
@@ -884,8 +921,22 @@ async function fetchOverclock() {
 }
 fetchOverclock();
 
-function renderLoop() {
-    updateUI();
-    setTimeout(() => requestAnimationFrame(renderLoop), 50);
+function kickRenderLoop() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(renderLoop);
 }
-requestAnimationFrame(renderLoop);
+
+function renderLoop() {
+    renderQueued = false;
+    updateUI();
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (anySmoothing || frameReady) {
+        if (renderTimer) clearTimeout(renderTimer);
+        renderTimer = setTimeout(() => {
+            renderTimer = null;
+            kickRenderLoop();
+        }, 50);
+    }
+}
+kickRenderLoop();

@@ -30,9 +30,9 @@
 
     <meta name="apple-mobile-web-app-title" content="Cockpit Pro">
 
-    <link rel="stylesheet" href="style.css?v=2.7">
+    <link rel="stylesheet" href="style.css?v=2.10">
 
-    <link rel="stylesheet" href="bc250-board.css?v=2.4">
+    <link rel="stylesheet" href="bc250-board.css?v=2.7">
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 
@@ -226,6 +226,8 @@
 
                     <div class="board-svg-recess">
 
+                        <div class="board-svg-stage">
+
                         <svg id="bc250-board" viewBox="0 0 900 424" width="100%" role="img" aria-label="AMD BC-250 Cockpit Pro">
 
                     <defs>
@@ -350,18 +352,6 @@
 
                         </linearGradient>
 
-                        <!-- Fan Rotor Specular -->
-
-                        <radialGradient id="bc-rotor-grad">
-
-                            <stop offset="0%" stop-color="#334155"></stop>
-
-                            <stop offset="70%" stop-color="#1e293b"></stop>
-
-                            <stop offset="100%" stop-color="#0f172a"></stop>
-
-                        </radialGradient>
-
                         <!-- Micro Circuit Pattern -->
 
                         <pattern id="bc-pcb-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -371,88 +361,6 @@
                             <circle cx="10" cy="10" r="0.8" fill="rgba(255, 255, 255, 0.04)"></circle>
 
                         </pattern>
-
-                        <!-- Memory Gradients (0-7) -->
-
-                        <radialGradient id="bc-memory-gradient-0" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-1" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-2" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-3" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-4" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-5" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-6" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
-
-                        <radialGradient id="bc-memory-gradient-7" color="#38bdf8">
-
-                            <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
-
-                            <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
-
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
-
-                        </radialGradient>
 
                     </defs>
 
@@ -984,223 +892,39 @@
 
                         <ellipse id="bc-heat" cx="503.7" cy="180.2" rx="82" ry="58" fill="url(#bc-heat-grad)" opacity="0.25"></ellipse>
 
-                        <!-- ================= ANIMATED CURRENT FLOWS (DUAL POWER) ================= -->
+                        <!-- ================= STATIC POWER BUS TRACES ================= -->
 
-                        <g id="bc-power-flow-group">
-
-                            <!-- 1. Primary PCIe 8-Pin Copper Bus Bar & Animated Current (Leaves from center 643.0) -->
+                        <g id="bc-power-bus-static">
 
                             <path d="M643.0 346.0 L643.0 274.2 L714.9 274.2 L714.9 241.9" stroke="#451a03" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
 
-                            <path id="bc-power-flow" d="M643.0 346.0 L643.0 274.2 L714.9 274.2 L714.9 241.9" stroke="#fde047" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
-
-                            <!-- 2 & 3. Dual Micro-Fit 12V Auxiliary Power Flows (Toggled via button / localStorage) -->
-
-                            <g id="bc-microfit-flow-group" style="display: none;">
-
-                                <!-- Micro-Fit #1 (MF-1) Flow (Leaves from center 684.0) -->
-
-                                <path d="M684.0 345.0 L684.0 274.2 L714.9 274.2" stroke="#451a03" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-
-                                <path id="bc-power-flow-microfit" d="M684.0 345.0 L684.0 274.2 L714.9 274.2" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
-
-                                <!-- Micro-Fit #2 (MF-2) Flow (Leaves from center 716.0) -->
-
-                                <path d="M716.0 345.0 L716.0 274.2" stroke="#451a03" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-
-                                <path id="bc-power-flow-microfit2" d="M716.0 345.0 L716.0 274.2" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
-
-                            </g>
-
-                            <!-- VRM to CPU Core Power Delivery (Sky Blue Glow) -->
-
                             <path d="M714.9 212.1 L590.3 212.1 L590.3 180.2 L556.5 180.2" stroke="#082f49" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-
-                            <path id="bc-vrm-flow-cpu" d="M714.9 212.1 L590.3 212.1 L590.3 180.2 L556.5 180.2" stroke="#38bdf8" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
-
-                            <!-- VRM to GPU Core Power Delivery (Amber Glow) -->
 
                             <path d="M714.9 145.1 L647.3 145.1 L647.3 102.7 L615.7 102.7" stroke="#451a03" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
 
-                            <path id="bc-vrm-flow-gpu" d="M714.9 145.1 L647.3 145.1 L647.3 102.7 L615.7 102.7" stroke="#fb923c" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
-
                         </g>
 
-                        <!-- ================= HIGH-PERFORMANCE RADIAL FAN ASSEMBLY ================= -->
+                        <!-- ================= FAN SHROUD FRAME (STATIC) ================= -->
 
-                        <g id='bc-fans'>
+                        <g id="bc-fan-shroud" transform="translate(487.9,179.2)">
 
-                            <g transform='translate(487.9,179.2)'>
+                            <!-- Fan Shroud Frame with Corner Dampening Pads -->
 
-                                <!-- Fan Shroud Frame with Corner Dampening Pads -->
+                            <rect x="-147.3" y="-147.3" width="294.6" height="294.6" rx="22" fill="#0f172a" fill-opacity=".45" stroke="#475569" stroke-width="1.6"></rect>
 
-                                <rect x="-147.3" y="-147.3" width="294.6" height="294.6" rx="22" fill="#0f172a" fill-opacity=".45" stroke="#475569" stroke-width="1.6"></rect>
+                            <circle r="139.2" fill="#020617" fill-opacity=".3" stroke="#334155" stroke-width="1.2"></circle>
 
-                                <circle r="139.2" fill="#020617" fill-opacity=".3" stroke="#334155" stroke-width="1.2"></circle>
+                            <!-- Corner Mounting Screws -->
 
-                                <!-- Corner Mounting Screws -->
+                            <g fill="#1e293b" stroke="#64748b" stroke-width="1.2">
 
-                                <g fill="#1e293b" stroke="#64748b" stroke-width="1.2">
+                                <circle cx="-124.5" cy="-124.5" r="11.0"></circle>
 
-                                    <circle cx="-124.5" cy="-124.5" r="11.0"></circle>
+                                <circle cx="-124.5" cy="124.5" r="11.0"></circle>
 
-                                    <circle cx="-124.5" cy="124.5" r="11.0"></circle>
+                                <circle cx="124.5" cy="-124.5" r="11.0"></circle>
 
-                                    <circle cx="124.5" cy="-124.5" r="11.0"></circle>
-
-                                    <circle cx="124.5" cy="124.5" r="11.0"></circle>
-
-                                </g>
-
-                                <!-- Rotating Fan Blades Group -->
-
-                                <g id="bc-fan1-blades">
-
-                                    <g fill="#1e293b" fill-opacity=".55" stroke="#64748b" stroke-width="1.4" stroke-linejoin="round">
-
-                                        <path d="M44.3 0.0 C82.2 8.6 102.2 46.8 112.1 64.7 A129.456 129.456 0 0 1 54.7 117.3 C52.8 99.3 65.1 46.6 39.8 19.4 Z"></path>
-
-                                        <path d="M27.6 34.6 C44.5 69.6 27.1 109.1 19.3 128.0 A129.456 129.456 0 0 1 -57.6 115.9 C-44.7 103.2 4.2 80.0 9.6 43.2 Z"></path>
-
-                                        <path d="M-9.9 43.2 C-26.7 78.2 -68.4 89.2 -88.1 94.9 A129.456 129.456 0 0 1 -126.6 27.2 C-108.5 29.4 -59.9 53.1 -27.8 34.5 Z"></path>
-
-                                        <path d="M-39.9 19.2 C-77.8 27.9 -112.4 2.2 -129.1 -9.7 A129.456 129.456 0 0 1 -100.2 -82.0 C-90.6 -66.5 -78.9 -13.7 -44.3 -0.2 Z"></path>
-
-                                        <path d="M-39.9 -19.2 C-70.3 -43.4 -71.8 -86.5 -72.9 -107.0 A129.456 129.456 0 0 1 1.6 -129.4 C-4.5 -112.3 -38.4 -70.2 -27.5 -34.8 Z"></path>
-
-                                        <path d="M-9.9 -43.2 C-9.9 -82.0 22.9 -110.1 38.2 -123.7 A129.456 129.456 0 0 1 102.2 -79.4 C85.0 -73.5 31.0 -73.8 10.1 -43.1 Z"></path>
-
-                                        <path d="M27.6 -34.6 C58.0 -58.9 100.3 -50.7 120.5 -47.3 A129.456 129.456 0 0 1 125.8 30.4 C110.5 20.6 77.0 -21.8 40.0 -19.0 Z"></path>
-
-                                    </g>
-
-                                    <circle r="43.9" fill="url(#bc-rotor-grad)" stroke="#64748b" stroke-width="1.4"></circle>
-
-                                </g>
-
-                                <!-- Center Motor Hub & Specular Cap -->
-
-                                <circle r="41.8" fill="#0f172a" fill-opacity=".85" stroke="#475569" stroke-width="1.2"></circle>
-
-                                <circle r="22.0" fill="url(#bc-rotor-grad)" stroke="#94a3b8" stroke-width="1.4"></circle>
-
-                                <circle r="6.0" fill="#020617" stroke="#cbd5e1" stroke-width="1"></circle>
-
-                            </g>
-
-                        </g>
-
-                        <!-- GDDR6 Live Thermal Halos & Hotspot Outlines -->
-
-                        <g id="bc-memory-halos">
-
-                            <g id="bc-memory-0" class="bc-memory-chip" data-designator="U27" transform="translate(411.5,257.7) rotate(45)" opacity="0">
-
-                                <title id="bc-memory-title-0">Chip 0 · U27: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-0" rx="30" ry="35" fill="url(#bc-memory-gradient-0)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-1" class="bc-memory-chip" data-designator="U29" transform="translate(472.9,297.1) rotate(0)" opacity="0">
-
-                                <title id="bc-memory-title-1">Chip 1 · U29: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-1" rx="30" ry="35" fill="url(#bc-memory-gradient-1)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-2" class="bc-memory-chip" data-designator="U31" transform="translate(534.4,297.1) rotate(0)" opacity="0">
-
-                                <title id="bc-memory-title-2">Chip 2 · U31: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-2" rx="30" ry="35" fill="url(#bc-memory-gradient-2)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-3" class="bc-memory-chip" data-designator="U33" transform="translate(595.9,257.7) rotate(-45)" opacity="0">
-
-                                <title id="bc-memory-title-3">Chip 3 · U33: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-3" rx="30" ry="35" fill="url(#bc-memory-gradient-3)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-4" class="bc-memory-chip" data-designator="U43" transform="translate(595.9,102.7) rotate(45)" opacity="0">
-
-                                <title id="bc-memory-title-4">Chip 4 · U43: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-4" rx="30" ry="35" fill="url(#bc-memory-gradient-4)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-5" class="bc-memory-chip" data-designator="U41" transform="translate(534.4,63.3) rotate(0)" opacity="0">
-
-                                <title id="bc-memory-title-5">Chip 5 · U41: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-5" rx="30" ry="35" fill="url(#bc-memory-gradient-5)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-6" class="bc-memory-chip" data-designator="U39" transform="translate(472.9,63.3) rotate(0)" opacity="0">
-
-                                <title id="bc-memory-title-6">Chip 6 · U39: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-6" rx="30" ry="35" fill="url(#bc-memory-gradient-6)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                            <g id="bc-memory-7" class="bc-memory-chip" data-designator="U37" transform="translate(411.5,102.7) rotate(-45)" opacity="0">
-
-                                <title id="bc-memory-title-7">Chip 7 · U37: unavailable</title>
-
-                                <ellipse id="bc-memory-glow-7" rx="30" ry="35" fill="url(#bc-memory-gradient-7)" opacity="0"></ellipse>
-
-                                <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
-
-                            </g>
-
-                        </g>
-
-                        <!-- Backplate Fan (Optional auxiliary) -->
-
-                        <g id="bc-backplate-fan" transform="translate(720,110)" style="display:none">
-
-                            <rect x="-30" y="-30" width="60" height="60" rx="6" fill="#141c2c" fill-opacity=".4" stroke="#68737d"></rect>
-
-                            <circle r="27" fill="#0c1115" fill-opacity=".2" stroke="#59646e"></circle>
-
-                            <g id="bc-fan2-blades" fill="#3b444d" stroke="#4e5860">
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(45)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(90)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(135)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(180)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(225)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(270)"></rect>
-
-                                <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(315)"></rect>
+                                <circle cx="124.5" cy="124.5" r="11.0"></circle>
 
                             </g>
 
@@ -1209,6 +933,155 @@
                     </g>
 
                 </svg>
+
+                        <!-- Overlay Layer 2: Animated Current Flows (< 1 KB) -->
+                        <svg id="bc250-board-flows" class="board-svg-overlay" viewBox="0 0 900 424" aria-hidden="true">
+                            <g id="bc-power-flow-group">
+                                <path id="bc-power-flow" d="M643.0 346.0 L643.0 274.2 L714.9 274.2 L714.9 241.9" stroke="#fde047" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
+                                <g id="bc-microfit-flow-group" style="display: none;">
+                                    <path d="M684.0 345.0 L684.0 274.2 L714.9 274.2" stroke="#451a03" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <path id="bc-power-flow-microfit" d="M684.0 345.0 L684.0 274.2 L714.9 274.2" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
+                                    <path d="M716.0 345.0 L716.0 274.2" stroke="#451a03" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <path id="bc-power-flow-microfit2" d="M716.0 345.0 L716.0 274.2" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
+                                </g>
+                                <path id="bc-vrm-flow-cpu" d="M714.9 212.1 L590.3 212.1 L590.3 180.2 L556.5 180.2" stroke="#38bdf8" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
+                                <path id="bc-vrm-flow-gpu" d="M714.9 145.1 L647.3 145.1 L647.3 102.7 L615.7 102.7" stroke="#fb923c" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 28" stroke-opacity=".95"></path>
+                            </g>
+                        </svg>
+
+                        <!-- Overlay Layer 3: Rotating Radial & Backplate Fans (~1.5 KB) -->
+                        <svg id="bc250-board-fans" class="board-svg-overlay" viewBox="0 0 900 424" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="bc-rotor-grad">
+                                    <stop offset="0%" stop-color="#334155"></stop>
+                                    <stop offset="70%" stop-color="#1e293b"></stop>
+                                    <stop offset="100%" stop-color="#0f172a"></stop>
+                                </radialGradient>
+                            </defs>
+                            <g id="bc-fans">
+                                <g transform="translate(487.9,179.2)">
+                                    <g id="bc-fan1-blades">
+                                        <g fill="#1e293b" fill-opacity=".55" stroke="#64748b" stroke-width="1.4" stroke-linejoin="round">
+                                            <path d="M44.3 0.0 C82.2 8.6 102.2 46.8 112.1 64.7 A129.456 129.456 0 0 1 54.7 117.3 C52.8 99.3 65.1 46.6 39.8 19.4 Z"></path>
+                                            <path d="M27.6 34.6 C44.5 69.6 27.1 109.1 19.3 128.0 A129.456 129.456 0 0 1 -57.6 115.9 C-44.7 103.2 4.2 80.0 9.6 43.2 Z"></path>
+                                            <path d="M-9.9 43.2 C-26.7 78.2 -68.4 89.2 -88.1 94.9 A129.456 129.456 0 0 1 -126.6 27.2 C-108.5 29.4 -59.9 53.1 -27.8 34.5 Z"></path>
+                                            <path d="M-39.9 19.2 C-77.8 27.9 -112.4 2.2 -129.1 -9.7 A129.456 129.456 0 0 1 -100.2 -82.0 C-90.6 -66.5 -78.9 -13.7 -44.3 -0.2 Z"></path>
+                                            <path d="M-39.9 -19.2 C-70.3 -43.4 -71.8 -86.5 -72.9 -107.0 A129.456 129.456 0 0 1 1.6 -129.4 C-4.5 -112.3 -38.4 -70.2 -27.5 -34.8 Z"></path>
+                                            <path d="M-9.9 -43.2 C-9.9 -82.0 22.9 -110.1 38.2 -123.7 A129.456 129.456 0 0 1 102.2 -79.4 C85.0 -73.5 31.0 -73.8 10.1 -43.1 Z"></path>
+                                            <path d="M27.6 -34.6 C58.0 -58.9 100.3 -50.7 120.5 -47.3 A129.456 129.456 0 0 1 125.8 30.4 C110.5 20.6 77.0 -21.8 40.0 -19.0 Z"></path>
+                                        </g>
+                                        <circle r="43.9" fill="url(#bc-rotor-grad)" stroke="#64748b" stroke-width="1.4"></circle>
+                                    </g>
+                                    <circle r="41.8" fill="#0f172a" fill-opacity=".85" stroke="#475569" stroke-width="1.2"></circle>
+                                    <circle r="22.0" fill="url(#bc-rotor-grad)" stroke="#94a3b8" stroke-width="1.4"></circle>
+                                    <circle r="6.0" fill="#020617" stroke="#cbd5e1" stroke-width="1"></circle>
+                                </g>
+                            </g>
+                            <g id="bc-backplate-fan" transform="translate(720,110)" style="display:none">
+                                <rect x="-30" y="-30" width="60" height="60" rx="6" fill="#141c2c" fill-opacity=".4" stroke="#68737d"></rect>
+                                <circle r="27" fill="#0c1115" fill-opacity=".2" stroke="#59646e"></circle>
+                                <g id="bc-fan2-blades" fill="#3b444d" stroke="#4e5860">
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(45)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(90)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(135)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(180)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(225)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(270)"></rect>
+                                    <rect x="-4" y="-25" width="9" height="18" rx="4" transform="rotate(315)"></rect>
+                                </g>
+                            </g>
+                        </svg>
+
+                        <!-- Overlay Layer 4: GDDR6 Thermal Halos & Tooltips (Static between 700ms polls) -->
+                        <svg id="bc250-board-halos" class="board-svg-overlay" viewBox="0 0 900 424" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="bc-memory-gradient-0" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-1" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-2" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-3" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-4" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-5" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-6" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                                <radialGradient id="bc-memory-gradient-7" color="#38bdf8">
+                                    <stop offset="0%" stop-color="currentColor" stop-opacity=".85"></stop>
+                                    <stop offset="45%" stop-color="currentColor" stop-opacity=".5"></stop>
+                                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                                </radialGradient>
+                            </defs>
+                            <g id="bc-memory-halos">
+                                <g id="bc-memory-0" class="bc-memory-chip" data-designator="U27" transform="translate(411.5,257.7) rotate(45)" opacity="0">
+                                    <title id="bc-memory-title-0">Chip 0 · U27: unavailable</title>
+                                    <ellipse id="bc-memory-glow-0" rx="30" ry="35" fill="url(#bc-memory-gradient-0)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-1" class="bc-memory-chip" data-designator="U29" transform="translate(472.9,297.1) rotate(0)" opacity="0">
+                                    <title id="bc-memory-title-1">Chip 1 · U29: unavailable</title>
+                                    <ellipse id="bc-memory-glow-1" rx="30" ry="35" fill="url(#bc-memory-gradient-1)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-2" class="bc-memory-chip" data-designator="U31" transform="translate(534.4,297.1) rotate(0)" opacity="0">
+                                    <title id="bc-memory-title-2">Chip 2 · U31: unavailable</title>
+                                    <ellipse id="bc-memory-glow-2" rx="30" ry="35" fill="url(#bc-memory-gradient-2)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-3" class="bc-memory-chip" data-designator="U33" transform="translate(595.9,257.7) rotate(-45)" opacity="0">
+                                    <title id="bc-memory-title-3">Chip 3 · U33: unavailable</title>
+                                    <ellipse id="bc-memory-glow-3" rx="30" ry="35" fill="url(#bc-memory-gradient-3)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-4" class="bc-memory-chip" data-designator="U43" transform="translate(595.9,102.7) rotate(45)" opacity="0">
+                                    <title id="bc-memory-title-4">Chip 4 · U43: unavailable</title>
+                                    <ellipse id="bc-memory-glow-4" rx="30" ry="35" fill="url(#bc-memory-gradient-4)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-5" class="bc-memory-chip" data-designator="U41" transform="translate(534.4,63.3) rotate(0)" opacity="0">
+                                    <title id="bc-memory-title-5">Chip 5 · U41: unavailable</title>
+                                    <ellipse id="bc-memory-glow-5" rx="30" ry="35" fill="url(#bc-memory-gradient-5)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-6" class="bc-memory-chip" data-designator="U39" transform="translate(472.9,63.3) rotate(0)" opacity="0">
+                                    <title id="bc-memory-title-6">Chip 6 · U39: unavailable</title>
+                                    <ellipse id="bc-memory-glow-6" rx="30" ry="35" fill="url(#bc-memory-gradient-6)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                                <g id="bc-memory-7" class="bc-memory-chip" data-designator="U37" transform="translate(411.5,102.7) rotate(-45)" opacity="0">
+                                    <title id="bc-memory-title-7">Chip 7 · U37: unavailable</title>
+                                    <ellipse id="bc-memory-glow-7" rx="30" ry="35" fill="url(#bc-memory-gradient-7)" opacity="0"></ellipse>
+                                    <rect class="bc-memory-hotspot" x="-14.15" y="-18.2" width="28.3" height="36.4" rx="3" fill="none" stroke="#fb923c" stroke-width="2.2" opacity="0"></rect>
+                                </g>
+                            </g>
+                        </svg>
+
+                        </div>
 
                     </div>
 
@@ -2234,9 +2107,9 @@
 
     <!-- Scripts: memory.js MUST precede app.js -->
 
-    <script src="memory.js?v=2.4"></script>
+    <script src="memory.js?v=2.5"></script>
 
-    <script src="app.js?v=2.5"></script>
+    <script src="app.js?v=2.7"></script>
 
     <script>
 

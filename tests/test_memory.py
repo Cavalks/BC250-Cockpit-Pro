@@ -845,7 +845,30 @@ class CollectorAndApiTests(unittest.TestCase):
             server.Handler(request, ('127.0.0.1', 1), Mock())
         headers, body = bytes(request.response).split(b'\r\n\r\n', 1)
         self.assertIn(b'200 OK', headers)
+        self.assertIn(b'Cache-Control: no-store', headers)
         self.assertEqual(json.loads(body), data)
+
+    def test_http_blocks_python_sources_pycache_and_dotfiles(self):
+        class Request:
+            def __init__(self, path):
+                self.path = path
+                self.response = bytearray()
+            def makefile(self, mode, buffering):
+                return io.BytesIO(f'GET {self.path} HTTP/1.0\r\n\r\n'.encode())
+            def sendall(self, data): self.response.extend(data)
+        for blocked in (
+            '/server.py',
+            '/topology.py',
+            '/%73erver.py',
+            '/__pycache__/server.cpython-313.pyc',
+            '/.git/config',
+            '/.env',
+        ):
+            request = Request(blocked)
+            with patch.object(server.Handler, 'log_message'):
+                server.Handler(request, ('127.0.0.1', 1), Mock())
+            headers = bytes(request.response).split(b'\r\n\r\n', 1)[0]
+            self.assertIn(b'404', headers, msg=f'expected 404 for {blocked}')
 
 
 if __name__ == '__main__': unittest.main()

@@ -8,6 +8,7 @@
 #bc-fan2-blades {
   transform-origin: 0 0;                 /* group is already offset to the hub */
   animation: bc250-fan-spin var(--bc-fan-duration, 2.4s) linear infinite;
+  will-change: transform;
 }
 
 #bc-power-flow,
@@ -52,8 +53,23 @@
    #bc-fan2-blades     ~2200ms/RPM   -> secondary (backplate) fan speed
    --bc-flow-duration  total power draw -> speed of the "current flow" animation on the traces */
 
+/* Restore pointer tooltips on GDDR6 chips inside the pointer-events: none halo overlay */
+.board-svg-overlay .bc-memory-chip {
+  pointer-events: auto;
+}
+
+/* Firefox WebRender in 4K re-rasterizes drop-shadow blurs on every frame of
+   a stroke-dashoffset animation. Chromium keeps the original drop-shadow untouched. */
+html.is-firefox #bc-power-flow,
+html.is-firefox #bc-power-flow-microfit,
+html.is-firefox #bc-power-flow-microfit2,
+html.is-firefox #bc-vrm-flow-cpu,
+html.is-firefox #bc-vrm-flow-gpu {
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bc-memory-chip, .bc-memory-chip ellipse, .bc-memory-hotspot,
   [id^="bc-memory-gradient-"] { transition: none; }
-  #bc-fan1-blades, #bc-fan2-blades, #bc-power-flow, #bc-vrm-flow-cpu, #bc-vrm-flow-gpu { animation: none; }
+  #bc-fan1-blades, #bc-fan2-blades, #bc-power-flow, #bc-power-flow-microfit, #bc-power-flow-microfit2, #bc-vrm-flow-cpu, #bc-vrm-flow-gpu { animation: none; }
 }
