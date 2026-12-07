@@ -1,6 +1,7 @@
 (() => {
     const SMOOTHING = 0.08;
     const SMOOTHING_CRISP = 0.20;
+    const RENDER_INTERVAL_MS = 50;
 
     const state = {
         isPortuguese: detectPortuguese(),
@@ -221,6 +222,8 @@
     }
 
     function renderFrame() {
+        // Pula a renderização se a página não estiver em primeiro plano
+        if (document?.hidden) return;
         const r = state.raw;
         const cpuDie = smoothVal('cpuDie', r.cpuDieTemp, SMOOTHING_CRISP);
         const gpuDie = smoothVal('gpuDie', r.gpuDieTemp, SMOOTHING_CRISP);
@@ -342,6 +345,8 @@
     }
 
     async function fetchTelemetry() {
+        // Pula a busca de informações se a página não estiver em primeiro plano
+        if (document?.hidden) return;
         try {
             const res = await fetch('/api/telemetry', { cache: 'no-store' });
             if (!res.ok) return;
@@ -400,7 +405,7 @@
                 if (typeof data.memory.hotspot_c === 'number') r.vramHotspotTemp = data.memory.hotspot_c;
                 if (typeof data.memory.hotspot_chip === 'number') state.vramHotspotChip = data.memory.hotspot_chip;
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     async function fetchOverclock() {
@@ -417,7 +422,7 @@
             if (data.gpu && typeof data.gpu.max_freq_mhz === 'number' && data.gpu.max_freq_mhz > 0) {
                 state.gpuMaxFreqMhz = data.gpu.max_freq_mhz;
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     async function fetchTopology() {
@@ -453,7 +458,7 @@
             if (typeof data.memory_total_gb === 'number' && data.memory_total_gb > 0) {
                 state.memoryTotalGb = data.memory_total_gb;
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     document.getElementById('lang-toggle').addEventListener('click', () => {
@@ -469,10 +474,13 @@
     fetchOverclock();
     fetchTelemetry();
 
-    setInterval(renderFrame, 50);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            fetchTelemetry();
+            renderFrame();
+        }
+    });
+
+    setInterval(renderFrame, RENDER_INTERVAL_MS);
     setInterval(fetchTelemetry, 700);
-    setInterval(() => {
-        fetchOverclock();
-        fetchTopology();
-    }, 5000);
 })();
