@@ -1,0 +1,666 @@
+:root {
+    --bg-page: #050810;
+    --bg-hud: #0a101a;
+    --border-hud: #1c4036;
+    --bg-card: #060a12;
+    --cpu-blue: #38bdf8;
+    --gpu-green: #00f0a8;
+    --vram-amber: #f59e0b;
+    --oc-cpu: #ff4500;
+    --oc-gpu: #ff3300;
+    --yellow-unit: #fde047;
+    --text-muted: #64748b;
+    --text-sub: #94a3b8;
+    --text-light: #e2e8f0;
+    --divider: rgba(255, 255, 255, 0.08);
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #0d1a28 0%, var(--bg-page) 65%);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+}
+
+.hud-viewport {
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+}
+
+.hud-shell {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-hud);
+    border: 1px solid var(--border-hud);
+    border-radius: 18px;
+    padding: 12px 11px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 32px rgba(0, 240, 168, 0.06);
+}
+
+/* Header */
+.hud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hud-icon-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #11261f;
+    border: 1px solid #1e5244;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hud-icon-img {
+    width: 19px;
+    height: 19px;
+    border-radius: 4px;
+    display: block;
+}
+
+.hud-title-group {
+    min-width: 0;
+}
+
+.hud-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+}
+
+.hud-kernel {
+    font-size: 10px;
+    color: var(--gpu-green);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #11261f;
+    border: 1px solid #1e5244;
+    flex-shrink: 0;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.hud-pill.is-oc {
+    background: #2b100c;
+    border-color: #6e2316;
+}
+
+.hud-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 3px;
+    background: var(--gpu-green);
+    box-shadow: 0 0 8px rgba(0, 240, 168, 0.7);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hud-pill.is-oc .hud-pill-dot {
+    background: var(--oc-cpu);
+    box-shadow: 0 0 8px rgba(255, 69, 0, 0.8);
+}
+
+.hud-pill-text {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gpu-green);
+    letter-spacing: 0.02em;
+    transition: color 0.3s ease;
+}
+
+.hud-pill.is-oc .hud-pill-text {
+    color: #ffedd5;
+}
+
+.hud-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--divider);
+}
+
+/* 3 Circular Hero Gauges */
+.hud-gauges {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 0;
+}
+
+.gauge-vsep {
+    width: 1px;
+    height: 68px;
+    background: var(--divider);
+    justify-self: center;
+}
+
+.gauge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+}
+
+.gauge-ring-wrap {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gauge-canvas {
+    width: 92px;
+    height: 92px;
+    display: block;
+}
+
+.gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.gauge-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+}
+
+.gauge-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.gauge-unit {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--yellow-unit);
+    line-height: 1;
+}
+
+.gauge-item.is-oc .gauge-unit {
+    color: var(--oc-cpu);
+}
+
+#gauge-gpu.is-oc .gauge-unit {
+    color: var(--oc-gpu);
+}
+
+.gauge-center-sub {
+    margin-top: 2px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+}
+
+.gauge-item.is-oc .gauge-center-sub {
+    color: var(--oc-cpu);
+}
+
+#gauge-gpu.is-oc .gauge-center-sub {
+    color: var(--oc-gpu);
+}
+
+.gauge-title {
+    margin-top: 1px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--cpu-blue);
+    letter-spacing: 0.02em;
+}
+
+#gauge-gpu .gauge-title {
+    color: var(--gpu-green);
+}
+
+.gauge-title.vram-title {
+    color: var(--vram-amber);
+}
+
+.gauge-item.is-oc .gauge-title {
+    color: var(--oc-cpu);
+    font-size: 10px;
+}
+
+#gauge-gpu.is-oc .gauge-title {
+    color: var(--oc-gpu);
+}
+
+.gauge-subinfo {
+    margin-top: 1px;
+    font-size: 9px;
+    color: var(--text-sub);
+    white-space: nowrap;
+}
+
+.gauge-item.is-oc .gauge-subinfo {
+    color: #fca5a5;
+    font-weight: 700;
+}
+
+/* Processing Cards */
+.hud-proc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.proc-card {
+    position: relative;
+    background: var(--bg-card);
+    border-radius: 8px;
+    border: 1px solid #15202c;
+    padding: 7px 8px 7px 14px;
+    transition: border-color 0.3s ease;
+}
+
+.gpu-card {
+    border-color: #122a22;
+}
+
+.proc-card.cpu-card.is-oc {
+    border-color: #6b1e16;
+}
+
+.proc-card.gpu-card.is-oc {
+    border-color: #6b1410;
+}
+
+.accent-bar {
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    bottom: 6px;
+    width: 3.5px;
+    border-radius: 2px;
+    transition: background-color 0.3s ease;
+}
+
+.cpu-accent {
+    background: var(--cpu-blue);
+}
+
+.gpu-accent {
+    background: var(--gpu-green);
+}
+
+.proc-card.cpu-card.is-oc .cpu-accent {
+    background: var(--oc-cpu);
+}
+
+.proc-card.gpu-card.is-oc .gpu-accent {
+    background: var(--oc-gpu);
+}
+
+.proc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.proc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.proc-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.proc-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+}
+
+.cpu-icon {
+    color: var(--cpu-blue);
+}
+
+.gpu-icon {
+    color: var(--gpu-green);
+}
+
+.proc-card.cpu-card.is-oc .cpu-icon {
+    color: var(--oc-cpu);
+}
+
+.proc-card.gpu-card.is-oc .gpu-icon {
+    color: var(--oc-gpu);
+}
+
+.proc-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.proc-card.cpu-card.is-oc .proc-label {
+    color: #ffedd5;
+}
+
+.proc-card.gpu-card.is-oc .proc-label {
+    color: #fff1f2;
+}
+
+.proc-clock {
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.proc-clock-val {
+    color: #ffffff;
+}
+
+.proc-card.cpu-card.is-oc .proc-clock-val {
+    color: var(--oc-cpu);
+}
+
+.proc-card.gpu-card.is-oc .proc-clock-val {
+    color: var(--oc-gpu);
+}
+
+.proc-clock-max {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.proc-spark-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.spark-canvas {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    display: block;
+}
+
+.load-badge {
+    min-width: 72px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.cpu-load-badge {
+    background: #102330;
+    border: 1px solid #1c3c4f;
+    color: var(--cpu-blue);
+}
+
+.proc-card.cpu-card.is-oc .cpu-load-badge {
+    background: #2d120a;
+    border-color: #5a2214;
+    color: #ff7849;
+}
+
+.gpu-load-badge {
+    background: #0e261f;
+    border: 1px solid #1c4a3b;
+    color: #34d399;
+}
+
+.proc-card.gpu-card.is-oc .gpu-load-badge {
+    background: #2d0e08;
+    border-color: #5c1d12;
+    color: #ff6b4a;
+}
+
+/* VRM Section */
+.vrm-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.vrm-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-sub);
+    letter-spacing: 0.02em;
+}
+
+.vrm-rail-12v {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.vrm-rail-12v strong {
+    color: var(--yellow-unit);
+}
+
+.vrm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.vrm-card {
+    position: relative;
+    border-radius: 9px;
+    padding: 8px 8px 8px 14px;
+}
+
+.cpu-vrm-card {
+    background: #081420;
+    border: 1px solid #163447;
+}
+
+.gpu-vrm-card {
+    background: #071813;
+    border: 1px solid #13382c;
+}
+
+.vrm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.vrm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cpu-vrm-header {
+    color: var(--cpu-blue);
+}
+
+.gpu-vrm-header {
+    color: var(--gpu-green);
+}
+
+.vrm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    line-height: 1.25;
+}
+
+.vrm-key {
+    font-size: 10px;
+    color: var(--text-sub);
+}
+
+.vrm-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.cpu-pwr-val {
+    color: var(--cpu-blue);
+}
+
+.gpu-pwr-val {
+    color: var(--gpu-green);
+}
+
+.vin-val {
+    color: var(--yellow-unit);
+}
+
+.mos-val {
+    color: #cbd5e1;
+}
+
+/* Footer */
+.hud-footer-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 2px;
+}
+
+.hud-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.footer-metrics {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.footer-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.footer-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+}
+
+.footer-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f1f5f9;
+    font-variant-numeric: tabular-nums;
+}
+
+.footer-vrm-val {
+    color: var(--cpu-blue);
+}
+
+.footer-brand-btn {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    margin: 0;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.footer-brand-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gpu-green);
+}
+
+@media (max-width: 360px) {
+    .hud-shell {
+        padding: 10px 8px;
+    }
+
+    .gauge-ring-wrap,
+    .gauge-canvas {
+        width: 82px;
+        height: 82px;
+    }
+
+    .footer-metrics {
+        gap: 10px;
+    }
+}

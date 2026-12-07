@@ -89,6 +89,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json(topology.read_topology())
         elif route == '/api/overclock':
             self._send_json(overclock.read_overclock())
+        elif route in ('/hud', '/hud/'):
+            self.path = '/hud/hud.html'
+            super().do_GET()
         elif self.path == '/v2' or self.path == '/v2/' or self.path.startswith('/v2/?'):
             # Legacy /v2 redirect to root "/"
             query = self.path[4:] if self.path.startswith('/v2/?') else ''

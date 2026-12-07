@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>BC-250 Desktop HUD</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a101a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BC-250 HUD">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="/hud/hud.css?v=1.0">
+</head>
+<body>
+    <main class="hud-viewport">
+        <section class="hud-shell" id="hud-shell" aria-label="BC-250 Desktop HUD">
+            <!-- Header -->
+            <header class="hud-header">
+                <div class="hud-brand">
+                    <div class="hud-icon-box" aria-hidden="true">
+                        <img src="/icon-192.png" alt="" class="hud-icon-img">
+                    </div>
+                    <div class="hud-title-group">
+                        <div class="hud-title">BC-250 OBERON APU</div>
+                        <div class="hud-kernel" id="kernel-badge">CACHYOS · --</div>
+                    </div>
+                </div>
+
+                <div class="hud-pill" id="status-pill">
+                    <span class="hud-pill-dot" id="status-dot"></span>
+                    <span class="hud-pill-text" id="status-text">40 CUs ONLINE</span>
+                </div>
+            </header>
+
+            <div class="hud-divider"></div>
+
+            <!-- 3 Circular Hero Gauges -->
+            <section class="hud-gauges" aria-label="Primary Thermals">
+                <div class="gauge-item" id="gauge-cpu">
+                    <div class="gauge-ring-wrap">
+                        <canvas class="gauge-canvas" id="canvas-cpu" width="152" height="152"></canvas>
+                        <div class="gauge-center">
+                            <div class="gauge-val-row">
+                                <span class="gauge-val" id="cpu-temp-val">--.-</span>
+                                <span class="gauge-unit" id="cpu-temp-unit">°C</span>
+                            </div>
+                            <div class="gauge-center-sub" id="cpu-center-sub">CPU DIE</div>
+                        </div>
+                    </div>
+                    <div class="gauge-title" id="cpu-gauge-title">CPU ZEN 2</div>
+                    <div class="gauge-subinfo" id="cpu-gauge-sub">8c / 16t · 80°C</div>
+                </div>
+
+                <div class="gauge-vsep"></div>
+
+                <div class="gauge-item" id="gauge-gpu">
+                    <div class="gauge-ring-wrap">
+                        <canvas class="gauge-canvas" id="canvas-gpu" width="152" height="152"></canvas>
+                        <div class="gauge-center">
+                            <div class="gauge-val-row">
+                                <span class="gauge-val" id="gpu-temp-val">--.-</span>
+                                <span class="gauge-unit" id="gpu-temp-unit">°C</span>
+                            </div>
+                            <div class="gauge-center-sub" id="gpu-center-sub">GPU DIE</div>
+                        </div>
+                    </div>
+                    <div class="gauge-title" id="gpu-gauge-title">GPU RDNA2</div>
+                    <div class="gauge-subinfo" id="gpu-gauge-sub">40 CUs · 2560 SH</div>
+                </div>
+
+                <div class="gauge-vsep"></div>
+
+                <div class="gauge-item" id="gauge-vram">
+                    <div class="gauge-ring-wrap">
+                        <canvas class="gauge-canvas" id="canvas-vram" width="152" height="152"></canvas>
+                        <div class="gauge-center">
+                            <div class="gauge-val-row">
+                                <span class="gauge-val" id="vram-temp-val">--.-</span>
+                                <span class="gauge-unit">°C</span>
+                            </div>
+                            <div class="gauge-center-sub">HOTSPOT</div>
+                        </div>
+                    </div>
+                    <div class="gauge-title vram-title">VRAM HOTSPOT</div>
+                    <div class="gauge-subinfo" id="vram-gauge-sub">Chip #0 · 16GB</div>
+                </div>
+            </section>
+
+            <div class="hud-divider"></div>
+
+            <!-- Processing Cards: CPU & GPU -->
+            <section class="hud-proc-stack" aria-label="Frequency and Load">
+                <!-- CPU Card -->
+                <div class="proc-card cpu-card" id="cpu-proc-card">
+                    <div class="accent-bar cpu-accent" id="cpu-accent"></div>
+                    <div class="proc-body">
+                        <div class="proc-header">
+                            <div class="proc-name-wrap">
+                                <svg class="proc-icon cpu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                    <rect x="4" y="4" width="8" height="8" rx="1"/>
+                                    <path d="M6 1.5V4M10 1.5V4M6 12V14.5M10 12V14.5M1.5 6H4M1.5 10H4M12 6H14.5M12 10H14.5"/>
+                                </svg>
+                                <span class="proc-label" id="cpu-freq-label">Frequência CPU Zen 2</span>
+                            </div>
+                            <div class="proc-clock">
+                                <span class="proc-clock-val" id="cpu-freq-val">----</span>
+                                <span class="proc-clock-max" id="cpu-freq-max">/ 3500 MHz</span>
+                            </div>
+                        </div>
+                        <div class="proc-spark-row">
+                            <canvas class="spark-canvas" id="cpu-spark-canvas"></canvas>
+                            <div class="load-badge cpu-load-badge" id="cpu-load-badge">--% CARGA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPU Card -->
+                <div class="proc-card gpu-card" id="gpu-proc-card">
+                    <div class="accent-bar gpu-accent" id="gpu-accent"></div>
+                    <div class="proc-body">
+                        <div class="proc-header">
+                            <div class="proc-name-wrap">
+                                <svg class="proc-icon gpu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                    <rect x="2" y="4" width="12" height="8" rx="1.2"/>
+                                    <circle cx="6" cy="8" r="1.8"/>
+                                    <path d="M10 6.5H12.2M10 9.5H12.2"/>
+                                </svg>
+                                <span class="proc-label" id="gpu-freq-label">Frequência GPU Oberon</span>
+                            </div>
+                            <div class="proc-clock">
+                                <span class="proc-clock-val" id="gpu-freq-val">----</span>
+                                <span class="proc-clock-max" id="gpu-freq-max">/ 1850 MHz</span>
+                            </div>
+                        </div>
+                        <div class="proc-spark-row">
+                            <canvas class="spark-canvas" id="gpu-spark-canvas"></canvas>
+                            <div class="load-badge gpu-load-badge" id="gpu-load-badge">--% CARGA</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VRM Section Header -->
+            <div class="vrm-section-header">
+                <span class="vrm-section-title" id="vrm-section-title">ALIMENTAÇÃO &amp; TELEMETRIA VRM</span>
+                <span class="vrm-rail-12v">
+                    <span id="rail-12v-label">RAIL 12V: </span>
+                    <strong id="rail-12v-val">--.--V</strong>
+                </span>
+            </div>
+
+            <!-- 2 Distinct VRM Cards -->
+            <section class="vrm-grid" aria-label="VRM Telemetry">
+                <!-- CPU VRM -->
+                <div class="vrm-card cpu-vrm-card">
+                    <div class="accent-bar cpu-accent"></div>
+                    <div class="vrm-body">
+                        <div class="vrm-card-header cpu-vrm-header">
+                            <span>● CPU VRM</span>
+                            <span id="cpu-vrm-temp-top">--.-°C</span>
+                        </div>
+                        <div class="hud-divider"></div>
+                        <div class="vrm-row">
+                            <span class="vrm-key">VCore</span>
+                            <span class="vrm-val" id="cpu-vout">-.--- V</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="cpu-cur-label">Corrente</span>
+                            <span class="vrm-val" id="cpu-iout">--.- A</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="cpu-pwr-label">Potência</span>
+                            <span class="vrm-val cpu-pwr-val" id="cpu-pout">--.- W</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="cpu-vin-label">Entrada Vin</span>
+                            <span class="vrm-val vin-val" id="cpu-vin">--.-- V</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="cpu-mos-label">Temp MOSFET</span>
+                            <span class="vrm-val mos-val" id="cpu-mos-temp">--.- °C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPU VRM -->
+                <div class="vrm-card gpu-vrm-card">
+                    <div class="accent-bar gpu-accent"></div>
+                    <div class="vrm-body">
+                        <div class="vrm-card-header gpu-vrm-header">
+                            <span>● GPU VRM</span>
+                            <span id="gpu-vrm-temp-top">--.-°C</span>
+                        </div>
+                        <div class="hud-divider"></div>
+                        <div class="vrm-row">
+                            <span class="vrm-key">VDDCR</span>
+                            <span class="vrm-val" id="gpu-vout">-.--- V</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="gpu-cur-label">Corrente</span>
+                            <span class="vrm-val" id="gpu-iout">--.- A</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="gpu-pwr-label">Potência</span>
+                            <span class="vrm-val gpu-pwr-val" id="gpu-pout">--.- W</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="gpu-vin-label">Entrada Vin</span>
+                            <span class="vrm-val vin-val" id="gpu-vin">--.-- V</span>
+                        </div>
+                        <div class="vrm-row">
+                            <span class="vrm-key" id="gpu-mos-label">Temp MOSFET</span>
+                            <span class="vrm-val mos-val" id="gpu-mos-temp">--.- °C</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <div class="hud-footer-wrap">
+                <div class="hud-divider"></div>
+                <footer class="hud-footer">
+                    <div class="footer-metrics">
+                        <div class="footer-metric">
+                            <span class="footer-label" id="footer-power-label">POTÊNCIA</span>
+                            <span class="footer-val" id="footer-power-val">--W SMU</span>
+                        </div>
+                        <div class="footer-metric">
+                            <span class="footer-label">VRM TEMP</span>
+                            <span class="footer-val footer-vrm-val" id="footer-vrm-val">--.-°C</span>
+                        </div>
+                        <div class="footer-metric">
+                            <span class="footer-label">COOLING FAN</span>
+                            <span class="footer-val" id="footer-fan-val">---- RPM</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="footer-brand-btn" id="lang-toggle" title="Alternar idioma PT/EN">
+                        <span class="footer-label">TELEMETRY</span>
+                        <span class="footer-brand-val">COCKPIT PRO</span>
+                    </button>
+                </footer>
+            </div>
+        </section>
+    </main>
+
+    <script src="/hud/hud.js?v=1.0"></script>
+</body>
+</html>
